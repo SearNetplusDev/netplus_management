@@ -12,6 +12,16 @@ class GenericTicket implements SupportTicketInterface
 
     public function render(SupportModel $support): string
     {
+        $support->loadMissing([
+            'type',
+            'client.mobile',
+            'service.node',
+            'service.equipment',
+            'state',
+            'district',
+            'technician.user',
+        ]);
+
         $pdf = Pdf::loadView('v1.management.pdf.supports.generic', [
             'data' => [
                 'type' => (string)$support->type?->name,
