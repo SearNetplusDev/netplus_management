@@ -32,6 +32,7 @@ class ContractTicket implements SupportTicketInterface
             'office_address' => $branchAddress,
             'plan' => $support->details?->profile?->name,
             'price' => number_format($support->details?->profile?->price, 2),
+            'support_type' => $support->type?->name,
             'installation_price' => $support->price,
             'reference_name' => ucwords($support->client->reference?->name) ?? 'N/A',
             'reference_phone' => $support->client->reference?->mobile ?? 'N/A',

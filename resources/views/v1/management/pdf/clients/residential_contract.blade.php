@@ -381,7 +381,13 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="label">Costo de instalación:</td>
+                    <td class="label">Tipo de operación:</td>
+                    <td>
+                        {{ $data['support_type'] }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Costo de operación:</td>
                     <td>
                         ${{ $data['installation_price'] }}
                     </td>

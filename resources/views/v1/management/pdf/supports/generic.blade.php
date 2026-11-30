@@ -100,7 +100,7 @@
         }
 
         .field-content {
-            border: 1px solid #999;
+            border: 1px solid #000;
             /*padding: 2px 10px;*/
             padding: 2px;
             min-height: 10px;
@@ -112,7 +112,7 @@
         }
 
         .field-content-large {
-            border: 1px solid #999;
+            border: 1px solid #000;
             /*padding: 2px 16px;*/
             padding: 2px;
             min-height: 60px;
