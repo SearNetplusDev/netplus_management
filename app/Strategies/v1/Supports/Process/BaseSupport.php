@@ -10,6 +10,7 @@ class BaseSupport
     protected function createSupport(array $data, string $ticket, ?int $contract_id = null): SupportModel
     {
         $creationDate = Carbon::parse($data['creation_date']);
+        $priceId = $this->normalizePriceId($data['price_id'] ?? null);
 
         $data = [
             'type_id' => $data['type_id'],
@@ -33,8 +34,8 @@ class BaseSupport
             'status_id' => (int)$data['status_id'],
             'breached_sla' => false,
             'resolution_time' => null,
-            'price_id' => (int)$data['price_id'] ?? null,
-            'price' => $data['price'] ?? null,
+            'price_id' => $priceId,
+            'price' => $priceId !== null ? ($data['price'] ?? null) : null,
         ];
 
         return SupportModel::query()->create($data);
@@ -58,14 +59,29 @@ class BaseSupport
             'status_id' => (int)$data['status_id'],
         ];
 
-        $newPriceId = $data['price_id'] ?? null;
+        $newPriceId = $this->normalizePriceId($data['price_id'] ?? null);
 
         if ($newPriceId !== $model->price_id) {
             $payload['price_id'] = $newPriceId;
-            $payload['price'] = $data['price'] ?? null;
+            $payload['price'] = $newPriceId !== null ? ($data['price'] ?? null) : null;
         }
 
         $model->update($payload);
         return $model->refresh();
+    }
+
+    /**
+     * Convierte el price_id recibido a int o null.
+     * Valores vacíos, 0 o no numéricos se tratan como "sin precio".
+     *
+     * @param mixed $val
+     * @return int|null
+     */
+    private function normalizePriceId(mixed $val): ?int
+    {
+        if ($val === null || $val === '' || !is_numeric($val)) return null;
+
+        $id = (int)$val;
+        return $id > 0 ? $id : null;
     }
 }
