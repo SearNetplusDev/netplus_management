@@ -22,11 +22,11 @@ Schedule::command('billing:apply-prepayments')
     ->withoutOverlapping()
     ->onOneServer();
 
-Schedule::command('billing:cut-overdue-invoices')
-    ->monthlyOn(10, '01:00')
-    ->timezone('America/El_Salvador')
-    ->withoutOverlapping()
-    ->onOneServer();
+//Schedule::command('billing:cut-overdue-invoices')
+//    ->monthlyOn(10, '01:00')
+//    ->timezone('America/El_Salvador')
+//    ->withoutOverlapping()
+//    ->onOneServer();
 
 //Schedule::command('mikrotik:sync-connections')
 //    ->everyMinute()
