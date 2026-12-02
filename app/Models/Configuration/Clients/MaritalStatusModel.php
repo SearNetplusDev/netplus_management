@@ -15,7 +15,7 @@ use App\Traits\HasStatusTrait;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MaritalStatusModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MaritalStatusModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MaritalStatusModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MaritalStatusModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MaritalStatusModel onlyTrashed()

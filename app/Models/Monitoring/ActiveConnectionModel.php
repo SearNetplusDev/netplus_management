@@ -31,7 +31,7 @@ use function Pest\Laravel\get;
  * @property-read ServiceInternetModel|null $internet_service
  * @property-read ServiceModel|null $service
  * @property-read string $uptime_human
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ActiveConnectionModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActiveConnectionModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActiveConnectionModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActiveConnectionModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActiveConnectionModel onlyTrashed()

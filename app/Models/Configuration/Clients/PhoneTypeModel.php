@@ -15,7 +15,7 @@ use App\Traits\HasStatusTrait;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PhoneTypeModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PhoneTypeModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PhoneTypeModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PhoneTypeModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PhoneTypeModel onlyTrashed()

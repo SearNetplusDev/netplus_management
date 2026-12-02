@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read array $status
  * @property-read \App\Models\Billing\InvoiceModel|null $invoice
  * @property-read User|null $user
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InvoiceExtensionModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InvoiceExtensionModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InvoiceExtensionModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InvoiceExtensionModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InvoiceExtensionModel onlyTrashed()

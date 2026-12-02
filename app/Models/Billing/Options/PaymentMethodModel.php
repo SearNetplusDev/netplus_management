@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethodModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethodModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethodModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethodModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethodModel onlyTrashed()

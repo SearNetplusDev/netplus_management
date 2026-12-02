@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property string|null $badge_color
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ContractStateModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ContractStateModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ContractStateModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ContractStateModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ContractStateModel onlyTrashed()

@@ -17,7 +17,7 @@ use App\Traits\DataViewer;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StatusModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StatusModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StatusModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StatusModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StatusModel onlyTrashed()

@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, DTEModel> $dte
  * @property-read int|null $dte_count
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StatusModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StatusModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StatusModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StatusModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StatusModel onlyTrashed()

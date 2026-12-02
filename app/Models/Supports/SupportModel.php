@@ -63,7 +63,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read TechnicianModel|null $technician
  * @property-read \App\Models\Supports\TypeModel|null $type
  * @property-read User|null $user
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel onlyTrashed()

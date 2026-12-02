@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\Configuration\Geography\StateModel|null $state
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MunicipalityModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MunicipalityModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MunicipalityModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MunicipalityModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MunicipalityModel onlyTrashed()

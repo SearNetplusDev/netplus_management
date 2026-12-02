@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $event_type_id
  * @property-read \App\Models\Accounting\DTEModel|null $dte
  * @property-read EventTypeModel|null $event
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DTEEventModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DTEEventModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DTEEventModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DTEEventModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DTEEventModel onlyTrashed()

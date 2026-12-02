@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $code
  * @property-read \App\Models\Configuration\Geography\MunicipalityModel|null $municipality
  * @property-read \App\Models\Configuration\Geography\StateModel|null $state
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DistrictModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DistrictModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DistrictModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DistrictModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DistrictModel onlyTrashed()

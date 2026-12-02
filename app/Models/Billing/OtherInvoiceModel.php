@@ -38,7 +38,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read array $status
  * @property-read PaymentMethodModel|null $payment_method
  * @property-read User|null $user
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OtherInvoiceModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OtherInvoiceModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OtherInvoiceModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OtherInvoiceModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OtherInvoiceModel onlyTrashed()

@@ -20,7 +20,7 @@ use App\Traits\HasStatusTrait;
  * @property-read array $status
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Supports\PriceModel> $prices
  * @property-read int|null $prices_count
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TypeModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TypeModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TypeModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TypeModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TypeModel onlyTrashed()

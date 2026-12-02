@@ -34,7 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read array $status
  * @property-read MunicipalityModel|null $municipality
  * @property-read StateModel|null $state
- * @method static \Illuminate\Database\Eloquent\Builder<static>|BranchModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BranchModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BranchModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BranchModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BranchModel onlyTrashed()

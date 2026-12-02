@@ -22,7 +22,7 @@ use App\Traits\DataViewer;
  * @property-read int|null $roles_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $users
  * @property-read int|null $users_count
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PermissionModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PermissionModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PermissionModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PermissionModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PermissionModel permission($permissions, $without = false)

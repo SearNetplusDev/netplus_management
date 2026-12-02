@@ -20,7 +20,7 @@ use App\Traits\HasStatusTrait;
  * @property-read \App\Models\Infrastructure\Equipment\BrandModel|null $brand
  * @property-read array $status
  * @property-read \App\Models\Infrastructure\Equipment\TypeModel|null $type
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ModelModel onlyTrashed()

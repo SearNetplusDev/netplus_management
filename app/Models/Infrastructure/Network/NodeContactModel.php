@@ -23,7 +23,7 @@ use App\Traits\HasStatusTrait;
  * @property-read int|null $diff_days
  * @property-read array $status
  * @property-read \App\Models\Infrastructure\Network\NodeModel|null $node
- * @method static \Illuminate\Database\Eloquent\Builder<static>|NodeContactModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NodeContactModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|NodeContactModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|NodeContactModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|NodeContactModel onlyTrashed()

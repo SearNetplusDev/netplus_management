@@ -25,7 +25,7 @@ use App\Traits\HasStatusTrait;
  * @property-read \App\Models\Clients\ClientModel|null $client
  * @property-read DocumentTypeModel|null $document_type
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DocumentModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DocumentModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DocumentModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DocumentModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DocumentModel onlyTrashed()

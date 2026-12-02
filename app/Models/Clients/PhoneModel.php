@@ -28,7 +28,7 @@ use App\Traits\HasStatusTrait;
  * @property-read CountryModel|null $country
  * @property-read array $status
  * @property-read PhoneTypeModel|null $phone_type
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PhoneModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PhoneModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PhoneModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PhoneModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PhoneModel onlyTrashed()

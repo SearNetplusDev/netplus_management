@@ -28,7 +28,7 @@ use App\Traits\HasStatusTrait;
  * @property-read MenuModel|null $parent
  * @property-read \Illuminate\Database\Eloquent\Collection<int, PermissionModel> $permissions
  * @property-read int|null $permissions_count
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MenuModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MenuModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MenuModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MenuModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MenuModel onlyTrashed()

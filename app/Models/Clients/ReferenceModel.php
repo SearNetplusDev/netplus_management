@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read \App\Models\Clients\ClientModel|null $client
  * @property-read array $status
  * @property-read KinshipModel|null $kinship
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ReferenceModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ReferenceModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ReferenceModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ReferenceModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ReferenceModel onlyTrashed()

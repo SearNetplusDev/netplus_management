@@ -17,7 +17,7 @@ use App\Traits\HasStatusTrait;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property string $description
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentStatusModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentStatusModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentStatusModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentStatusModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentStatusModel onlyTrashed()

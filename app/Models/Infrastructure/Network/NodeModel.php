@@ -39,7 +39,7 @@ use App\Traits\HasStatusTrait;
  * @property-read array $status
  * @property-read MunicipalityModel|null $municipality
  * @property-read StateModel|null $state
- * @method static \Illuminate\Database\Eloquent\Builder<static>|NodeModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NodeModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|NodeModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|NodeModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|NodeModel onlyTrashed()

@@ -16,7 +16,7 @@ use App\Traits\HasStatusTrait;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityModel onlyTrashed()

@@ -14,6 +14,7 @@ use App\Models\Configuration\Clients\GenderModel;
 use App\Models\Configuration\Clients\MaritalStatusModel;
 use App\Models\Configuration\Geography\CountryModel;
 use App\Models\Services\ServiceModel;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,8 +28,8 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 #[ObservedBy([ClientObserver::class])]
 /**
  * @property int $id
- * @property string $name
- * @property string $surname
+ * @property string|null $name
+ * @property string|null $surname
  * @property int $gender_id
  * @property string|null $birthdate
  * @property int $marital_status_id
@@ -70,10 +71,11 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
  * @property-read int|null $personal_documents_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, PrepaymentModel> $prepayments
  * @property-read int|null $prepayments_count
+ * @property-read \App\Models\Clients\ReferenceModel|null $reference
  * @property-read \App\Models\Clients\DocumentModel|null $residence
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ServiceModel> $services
  * @property-read int|null $services_count
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientModel onlyTrashed()
@@ -142,6 +144,43 @@ class ClientModel extends Model
         'status_id',
     ];
     protected $appends = ['status'];
+
+    /**
+     * Normaliza un nombre: "PEDRO pancho pérez => Pedro Pancho Pérez"
+     *
+     * @param string|null $value
+     * @return string|null
+     */
+    public static function formatPersonName(?string $value): ?string
+    {
+        if ($value === null) return null;
+        $value = preg_replace('/\s+/u', ' ', trim($value));
+        return mb_convert_case(mb_strtolower($value, 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
+    }
+
+    /**
+     * Mutator para formatear nombre de cliente, cada nombre con inicial mayúscula
+     *
+     * @return Attribute
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            set: fn(?string $value) => self::formatPersonName($value),
+        );
+    }
+
+    /**
+     * Mutator para formatear apellidos del cliente a inicial mayúscula.
+     *
+     * @return Attribute
+     */
+    protected function surname(): Attribute
+    {
+        return Attribute::make(
+            set: fn(?string $value) => self::formatPersonName($value),
+        );
+    }
 
     public function getPrimaryDocumentAttribute()
     {

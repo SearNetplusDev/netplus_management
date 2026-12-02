@@ -48,7 +48,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read \App\Models\Accounting\DTEEventModel|null $refund
  * @property-read StatusModel|null $status
  * @property-read User|null $user
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DTEModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DTEModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DTEModel invalidated()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DTEModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DTEModel newQuery()

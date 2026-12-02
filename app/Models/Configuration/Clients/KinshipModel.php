@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|KinshipModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|KinshipModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|KinshipModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|KinshipModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|KinshipModel onlyTrashed()

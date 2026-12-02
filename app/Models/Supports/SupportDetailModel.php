@@ -20,7 +20,7 @@ use App\Traits\DataViewer;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read InternetModel|null $profile
  * @property-read \App\Models\Supports\SupportModel|null $support
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportDetailModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportDetailModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportDetailModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportDetailModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportDetailModel onlyTrashed()

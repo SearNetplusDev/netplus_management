@@ -29,7 +29,7 @@ use App\Traits\DataViewer;
  * @property-read EquipmentStatusModel|null $status
  * @property-read TechnicianModel|null $technician
  * @property-read User|null $user
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLogModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLogModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLogModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLogModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLogModel onlyTrashed()

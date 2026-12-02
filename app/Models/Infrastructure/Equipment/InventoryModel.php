@@ -42,7 +42,7 @@ use App\Traits\HasCompanyTrait;
  * @property-read ServiceSoldDeviceModel|null $on_sold_devices
  * @property-read EquipmentStatusModel|null $status
  * @property-read \App\Models\Infrastructure\Equipment\TypeModel|null $type
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryModel onlyTrashed()

@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property numeric $prepayment_balance
  * @property-read ClientModel|null $client
  * @property-read StatusModel|null $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientFinancialStatusModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientFinancialStatusModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientFinancialStatusModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientFinancialStatusModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientFinancialStatusModel onlyTrashed()

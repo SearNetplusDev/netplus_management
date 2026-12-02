@@ -28,7 +28,7 @@ use App\Traits\HasStatusTrait;
  * @property-read InventoryModel|null $equipment
  * @property-read array $status
  * @property-read \App\Models\Services\ServiceModel|null $service
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceIptvEquipmentModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceIptvEquipmentModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceIptvEquipmentModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceIptvEquipmentModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceIptvEquipmentModel onlyTrashed()

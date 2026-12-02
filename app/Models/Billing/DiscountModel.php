@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read \App\Models\Billing\InvoiceDiscountModel|null $pivot
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Billing\InvoiceModel> $invoices
  * @property-read int|null $invoices_count
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DiscountModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DiscountModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DiscountModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DiscountModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DiscountModel onlyTrashed()

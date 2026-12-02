@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Supports\SupportModel> $supports
  * @property-read int|null $supports_count
  * @property-read \App\Models\Supports\TypeModel|null $type
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PriceModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PriceModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PriceModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PriceModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PriceModel onlyTrashed()

@@ -40,7 +40,7 @@ use App\Traits\DataViewer;
  * @property-read array $status
  * @property-read MunicipalityModel|null $municipality
  * @property-read StateModel|null $state
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancialInformationModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancialInformationModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancialInformationModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancialInformationModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancialInformationModel onlyTrashed()

@@ -21,7 +21,7 @@ use App\Traits\HasStatusTrait;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\Clients\ClientModel|null $client
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EmailModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmailModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EmailModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EmailModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EmailModel onlyTrashed()

@@ -17,7 +17,7 @@ use Spatie\Permission\Models\Role;
  * @property-read int|null $permissions_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $users
  * @property-read int|null $users_count
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleModel permission($permissions, $without = false)

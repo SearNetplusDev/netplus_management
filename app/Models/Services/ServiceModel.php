@@ -63,7 +63,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read TechnicianModel|null $technician
  * @property-read \App\Models\Services\ServiceUninstallationModel|null $uninstallation
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceModel activeOrUninstalledInPeriod(\App\Models\Billing\PeriodModel $period)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceModel onlyTrashed()

@@ -20,7 +20,7 @@ use App\Traits\HasStatusTrait;
  * @property string $hiring_date
  * @property-read array $status
  * @property-read User|null $user
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TechnicianModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TechnicianModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TechnicianModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TechnicianModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TechnicianModel onlyTrashed()

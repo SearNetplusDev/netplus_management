@@ -32,7 +32,7 @@ use App\Traits\DataViewer;
  * @property-read \App\Models\Infrastructure\Network\NodeModel|null $node
  * @property-read EquipmentStatusModel|null $status
  * @property-read TypeModel|null $type
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentModel onlyTrashed()

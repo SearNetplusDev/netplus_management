@@ -30,7 +30,7 @@ use App\Traits\HasStatusTrait;
  * @property-read array $status
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ServiceInternetModel> $service_internet
  * @property-read int|null $service_internet_count
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InternetModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InternetModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InternetModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InternetModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|InternetModel onlyTrashed()

@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Crypt;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AuthServerModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AuthServerModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AuthServerModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AuthServerModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AuthServerModel onlyTrashed()

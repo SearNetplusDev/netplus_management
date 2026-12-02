@@ -19,7 +19,7 @@ use App\Traits\HasStatusTrait;
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ClientModel> $clients
  * @property-read int|null $clients_count
  * @property-read array $status
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientTypeModel advancedFilter()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientTypeModel advancedFilter(?array $priorityOrder = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientTypeModel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientTypeModel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ClientTypeModel onlyTrashed()
