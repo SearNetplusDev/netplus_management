@@ -14,6 +14,7 @@ use App\Models\Configuration\Clients\GenderModel;
 use App\Models\Configuration\Clients\MaritalStatusModel;
 use App\Models\Configuration\Geography\CountryModel;
 use App\Models\Services\ServiceModel;
+use App\Traits\FormatsPersonName;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -103,7 +104,7 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
  */
 class ClientModel extends Model
 {
-    use SoftDeletes, DataViewer, HasStatusTrait;
+    use SoftDeletes, DataViewer, HasStatusTrait, FormatsPersonName;
 
     protected $connection = 'pgsql';
     protected $table = 'clients';
@@ -146,28 +147,13 @@ class ClientModel extends Model
     protected $appends = ['status'];
 
     /**
-     * Normaliza un nombre: "PEDRO pancho pérez => Pedro Pancho Pérez"
-     *
-     * @param string|null $value
-     * @return string|null
-     */
-    public static function formatPersonName(?string $value): ?string
-    {
-        if ($value === null) return null;
-        $value = preg_replace('/\s+/u', ' ', trim($value));
-        return mb_convert_case(mb_strtolower($value, 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
-    }
-
-    /**
      * Mutator para formatear nombre de cliente, cada nombre con inicial mayúscula
      *
      * @return Attribute
      */
     protected function name(): Attribute
     {
-        return Attribute::make(
-            set: fn(?string $value) => self::formatPersonName($value),
-        );
+        return $this->formattedName();
     }
 
     /**
@@ -177,9 +163,7 @@ class ClientModel extends Model
      */
     protected function surname(): Attribute
     {
-        return Attribute::make(
-            set: fn(?string $value) => self::formatPersonName($value),
-        );
+        return $this->formattedName();
     }
 
     public function getPrimaryDocumentAttribute()

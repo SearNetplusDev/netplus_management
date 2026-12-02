@@ -4,7 +4,9 @@ namespace App\Models\Clients;
 
 use App\Models\Configuration\Clients\KinshipModel;
 use App\Observers\Clients\ReferenceObserver;
+use App\Traits\FormatsPersonName;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\DataViewer;
 use App\Traits\HasStatusTrait;
@@ -48,7 +50,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class ReferenceModel extends Model
 {
-    use DataViewer, HasStatusTrait, SoftDeletes;
+    use DataViewer, HasStatusTrait, SoftDeletes, FormatsPersonName;
 
     protected $connection = 'pgsql';
     protected $table = 'clients_references';
@@ -58,6 +60,11 @@ class ReferenceModel extends Model
     protected array $allowedFilters = ['id', 'client_id', 'name', 'dui', 'mobile', 'kinship_id', 'status_id'];
     protected array $orderable = ['id', 'client_id', 'name', 'dui', 'mobile', 'kinship_id', 'status_id'];
     protected $appends = ['status'];
+
+    protected function name(): Attribute
+    {
+        return $this->formattedName();
+    }
 
     public function client(): BelongsTo
     {

@@ -54,7 +54,7 @@ class ClientDTO extends Data
             marital_status_id: $data['marital_status_id'] ?? null,
             branch_id: $data['branch_id'] ?? null,
             client_type_id: $data['client_type_id'] ?? null,
-            profession: $data['profession'] ?? null,
+            profession: ucfirst(strtolower($data['profession'])) ?? null,
             country_id: $data['country_id'] ?? null,
             document_type_id: $data['document_type_id'] ?? null,
             legal_entity: $data['legal_entity'] ?? null,
