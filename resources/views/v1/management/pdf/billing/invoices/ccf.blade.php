@@ -136,7 +136,7 @@
     <!-- Footer -->
     <div class="footer">
         {{--        Este documento fue generado electrónicamente y es válido sin sello ni firma.<br>--}}
-        NETPLUS S.A. DE C.V. - Tel. (503) 7626-6022
+        NETPLUS S.A. DE C.V. - Tel. (503) 7626-6022 || (503) 7492-7711
     </div>
     <!--    Fin Footer      -->
 </div>

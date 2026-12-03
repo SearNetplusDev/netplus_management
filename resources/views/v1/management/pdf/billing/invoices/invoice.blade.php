@@ -100,16 +100,16 @@
     <div class="totals-section">
         <div class="total-row">
             <div class="total-label">Subtotal:</div>
-            <div class="total-value">$ {{ $data['subtotal'] }}</div>
+            <div class="total-value">$ {{ $data['total'] }}</div>
         </div>
         <div class="total-row">
             <div class="total-label">Descuentos:</div>
             <div class="total-value">-$ {{ number_format($data['discounts'], 2) }}</div>
         </div>
-        <div class="total-row">
-            <div class="total-label">IVA (13%):</div>
-            <div class="total-value">$ {{ $data['iva'] }}</div>
-        </div>
+        {{--        <div class="total-row">--}}
+        {{--            <div class="total-label">IVA (13%):</div>--}}
+        {{--            <div class="total-value">$ {{ $data['iva'] }}</div>--}}
+        {{--        </div>--}}
         <div class="total-row grand-total">
             <div class="total-label">TOTAL A PAGAR:</div>
             <div class="total-value">$ {{ $data['total'] }}</div>
@@ -122,13 +122,13 @@
         • El pago debe realizarse antes de la fecha de vencimiento para evitar suspensión del servicio.<br>
         {{--        • Mora del 2% mensual por pagos después de la fecha de vencimiento.<br>--}}
         {{--        • Esta factura es un documento fiscal válido para efectos tributarios.<br>--}}
-        • Para soporte técnico comuníquese al (503) 7626-6022, atención 24/7
+        • Para soporte técnico comuníquese al (503) 7626-6022
     </div>
 
     <!-- Footer -->
     <div class="footer">
         {{--        Este documento fue generado electrónicamente y es válido sin sello ni firma.<br>--}}
-        NETPLUS S.A. DE C.V. - Tel. (503) 7626-6022
+        NETPLUS S.A. DE C.V. - Tel. (503) 7626-6022 || (503) 7492-7711
     </div>
 </div>
 </body>
