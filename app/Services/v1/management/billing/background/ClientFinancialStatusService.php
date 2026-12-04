@@ -24,7 +24,8 @@ class ClientFinancialStatusService
      */
     public function updateClientFinancialStatus(int $clientId, bool $updateInvoiceStatuses = true): void
     {
-        $client = ClientModel::query()->findOrFail($clientId);
+        ClientModel::query()->findOrFail($clientId);
+
         $invoices = InvoiceModel::query()
             ->with('period')
             ->where('client_id', $clientId)
@@ -34,7 +35,8 @@ class ClientFinancialStatusService
 
         if ($updateInvoiceStatuses) {
             foreach ($invoices as $invoice) {
-                $this->invoiceStatusService->updateInvoiceStatusByPeriod($invoice);
+                // En silencio: las métricas se recalculan abajo, sin disparar el observer por cada factura
+                $this->invoiceStatusService->updateInvoiceStatusByPeriod($invoice, quiet: true);
             }
             $invoices = $invoices->fresh();
         }
@@ -46,6 +48,7 @@ class ClientFinancialStatusService
         $pendingInvoices = $invoices->whereIn('billing_status_id', [
             BillingStatus::ISSUED->value,
             BillingStatus::PENDING->value,
+            BillingStatus::PARTIALLY_PAID->value,
         ])->count();
         $overdueInvoices = $invoices->where('billing_status_id', BillingStatus::OVERDUE->value);
         $overdueInvoicesCount = $overdueInvoices->count();
@@ -152,7 +155,8 @@ class ClientFinancialStatusService
             ->whereIn('billing_status_id', [
                 BillingStatus::ISSUED->value,
                 BillingStatus::PENDING->value,
-                BillingStatus::OVERDUE->value
+                BillingStatus::OVERDUE->value,
+                BillingStatus::PARTIALLY_PAID->value,
             ])
             ->get();
 

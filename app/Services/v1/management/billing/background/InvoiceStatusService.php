@@ -5,64 +5,104 @@ namespace App\Services\v1\management\billing\background;
 use App\Enums\v1\General\BillingStatus;
 use App\Enums\v1\General\CommonStatus;
 use App\Models\Billing\InvoiceModel;
-use App\Models\Billing\PeriodModel;
 use Carbon\Carbon;
 
 class InvoiceStatusService
 {
     /***
-     * Actualiza el estado de una factura basándose en su período y balance
+     * Actualiza el estado de una factura basándose en su período y balance.
+     * Uso: proceso programado o creación de la factura.
      * @param InvoiceModel $invoice
      * @param Carbon|null $referenceDate
+     * @param bool $quiet <<true: guarda sin disparar eventos del modelo>>
      * @return bool
      */
-    public function updateInvoiceStatusByPeriod(InvoiceModel $invoice, ?Carbon $referenceDate = null): bool
+    public function updateInvoiceStatusByPeriod(
+        InvoiceModel $invoice,
+        ?Carbon      $referenceDate = null,
+        bool         $quiet = false,
+    ): bool
     {
-        if ($invoice->billing_status_id === BillingStatus::CANCELED->value) return false;
+        if ((int)$invoice->billing_status_id === BillingStatus::CANCELED->value) return false;
 
         $referenceDate = $referenceDate ?? Carbon::today();
 
-        if ($invoice->balance_due <= 0) {
-            if ($invoice->billing_status_id !== BillingStatus::PAID->value) {
-                $invoice->update(['billing_status_id' => BillingStatus::PAID->value]);
-                return true;
-            }
-            return false;
-        }
+        $newStatus = (float)$invoice->balance_due <= 0
+            ? BillingStatus::PAID->value
+            : $this->resolveStatusByDate($invoice, $referenceDate);
 
-        $period = $invoice->period;
-
-        if (!$period) return false;
-
-        $newStatus = $this->determineStatusByDate($period, $referenceDate);
-
-        if ($newStatus && $invoice->billing_status_id !== $newStatus) {
-            $invoice->update(['billing_status_id' => $newStatus]);
-            return true;
-        }
-        return false;
+        return $this->applyStatus($invoice, $newStatus, $quiet);
     }
 
     /***
-     * Determina el estado basándose en las fechas del período
-     * @param PeriodModel $period
+     * Ajusta el estado de una factura solo según su saldo, sin escalar por fecha.
+     * Uso: pagos, anulación de pagos y recálculos de montos.
+     * @param InvoiceModel $invoice
+     * @return bool
+     */
+    public function updateInvoiceStatusByBalance(InvoiceModel $invoice): bool
+    {
+        $current = (int)$invoice->billing_status_id;
+
+        if ($current === BillingStatus::CANCELED->value) return false;
+
+        if ((float)$invoice->balance_due <= 0) {
+            $newStatus = BillingStatus::PAID->value;
+        } elseif ($current === BillingStatus::OVERDUE->value) {
+            // Sigue con saldo: continúa vencida
+            $newStatus = BillingStatus::OVERDUE->value;
+        } elseif ((float)$invoice->paid_amount > 0) {
+            $newStatus = BillingStatus::PARTIALLY_PAID->value;
+        } elseif (in_array($current, [BillingStatus::PAID->value, BillingStatus::PARTIALLY_PAID->value], true)) {
+            // Estaba pagada y vuelve a tener saldo sin abonos: se reevalúa por fecha
+            $invoice->loadMissing('period');
+            $newStatus = $this->resolveStatusByDate($invoice, Carbon::today()) ?? BillingStatus::ISSUED->value;
+        } else {
+            // Emitida o pendiente: conserva su estado
+            $newStatus = $current;
+        }
+
+        return $this->applyStatus($invoice, $newStatus, quiet: true);
+    }
+
+    /***
+     * Determina el estado de una factura con saldo según las fechas del período
+     * @param InvoiceModel $invoice
      * @param Carbon $referenceDate
      * @return int|null
      */
-    private function determineStatusByDate(PeriodModel $period, Carbon $referenceDate): ?int
+    private function resolveStatusByDate(InvoiceModel $invoice, Carbon $referenceDate): ?int
     {
-        $periodStart = Carbon::parse($period->period_start);
-        $dueDate = Carbon::parse($period->due_date);
+        $period = $invoice->period;
 
-        if ($referenceDate->lt($periodStart)) {
-            return BillingStatus::ISSUED->value;
-        } elseif ($referenceDate->gte($periodStart) && $referenceDate->lte($dueDate)) {
-            return BillingStatus::PENDING->value;
-        } elseif ($referenceDate->gt($dueDate)) {
-            return BillingStatus::OVERDUE->value;
-        }
+        if (!$period) return null;
 
-        return null;
+        $reference = $referenceDate->copy()->startOfDay();
+        $periodStart = Carbon::parse($period->period_start)->startOfDay();
+        $dueDate = Carbon::parse($period->due_date)->startOfDay();
+
+        if ($reference->gt($dueDate)) return BillingStatus::OVERDUE->value;
+        if ((float)$invoice->paid_amount > 0) return BillingStatus::PARTIALLY_PAID->value;
+        if ($reference->lt($periodStart)) return BillingStatus::ISSUED->value;
+
+        return BillingStatus::PENDING->value;
+    }
+
+    /***
+     * Aplica el nuevo estado si es distinto al actual
+     * @param InvoiceModel $invoice
+     * @param int|null $newStatus
+     * @param bool $quiet
+     * @return bool
+     */
+    private function applyStatus(InvoiceModel $invoice, ?int $newStatus, bool $quiet): bool
+    {
+        if ($newStatus === null || (int)$invoice->billing_status_id === $newStatus) return false;
+
+        $invoice->billing_status_id = $newStatus;
+        $quiet ? $invoice->saveQuietly() : $invoice->save();
+
+        return true;
     }
 
     /***
@@ -85,6 +125,7 @@ class InvoiceStatusService
                 BillingStatus::ISSUED->value,
                 BillingStatus::PENDING->value,
                 BillingStatus::OVERDUE->value,
+                BillingStatus::PARTIALLY_PAID->value,
             ]);
 
         if ($periodId) $query->where('billing_period_id', $periodId);
@@ -102,41 +143,6 @@ class InvoiceStatusService
         }
 
         return $results;
-    }
-
-    /***
-     * Determina el estado correcto de una factura según fechas
-     * @param InvoiceModel $invoice
-     * @param PeriodModel $period
-     * @param Carbon $today
-     * @return int|null
-     */
-    private function determineInvoiceStatus(
-        InvoiceModel $invoice,
-        PeriodModel  $period,
-        Carbon       $today
-    ): ?int
-    {
-        if (in_array($invoice->billing_status_id, [
-            BillingStatus::PENDING->value,
-            BillingStatus::CANCELED->value,
-        ])) return null;
-
-        if ($invoice->balance_due <= 0) return BillingStatus::PAID->value;
-
-        $issueDate = Carbon::parse($period->issue_date);
-        $periodStart = Carbon::parse($period->period_start);
-        $dueDate = Carbon::parse($period->due_date);
-
-        if ($today->lt($periodStart)) {
-            return BillingStatus::ISSUED->value;
-        } elseif ($today->gte($periodStart) && $today->lte($dueDate)) {
-            return BillingStatus::PENDING->value;
-        } elseif ($today->gt($dueDate)) {
-            return BillingStatus::OVERDUE->value;
-        }
-
-        return null;
     }
 
     /***

@@ -4,33 +4,33 @@ namespace App\Services\v1\management\billing\invoices;
 
 use App\Enums\v1\Billing\ServiceChangeEventTypesEnum;
 use App\Enums\v1\General\BillingStatus;
+use App\Enums\v1\General\CommonStatus;
 use App\Models\Billing\InvoiceModel;
 use App\Models\Billing\PeriodModel;
 use App\Models\Clients\ClientModel;
 use App\Models\Services\ServiceModel;
+use App\Services\v1\management\billing\background\ClientFinancialStatusService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class InvoiceUpdater
+readonly class InvoiceUpdater
 {
     /***
-     * @param InvoiceValidator $invoiceValidator
      * @param InvoiceDataCalculator $dataCalculator
-     * @param InvoiceCreator $invoiceCreator
      * @param ItemCalculator $itemCalculator
+     * @param ClientFinancialStatusService $financialStatusService
      */
     public function __construct(
-        private InvoiceValidator      $invoiceValidator,
-        private InvoiceDataCalculator $dataCalculator,
-        private InvoiceCreator        $invoiceCreator,
-        private ItemCalculator        $itemCalculator,
+        private readonly InvoiceDataCalculator        $dataCalculator,
+        private readonly ItemCalculator               $itemCalculator,
+        private readonly ClientFinancialStatusService $financialStatusService,
     )
     {
     }
 
     /***
-     * Ejecuta actualización de datos en facturas cuando hay cambios en el servicio
+     * Ejecuta actualización de datos en facturas cuando hay cambios en el servicio.
      * @param ServiceModel $service
      * @param ServiceChangeEventTypesEnum $changeType
      * @param array $changeData
@@ -52,6 +52,14 @@ class InvoiceUpdater
             DB::transaction(function () use ($service, $changeType, $changeData, &$results) {
                 $this->processServiceChange($service, $changeType, $changeData, $results);
             });
+
+            // Con los montos ya confirmados, recalcula los saldos del cliente
+            if ($results['updated_invoices'] > 0 || !empty($results['recreated_invoices'])) {
+                $this->financialStatusService->updateClientFinancialStatus(
+                    $service->client_id,
+                    updateInvoiceStatuses: false
+                );
+            }
         } catch (\Throwable $e) {
             Log::channel('invoices')
                 ->error("Error actualizando facturas", [
@@ -156,12 +164,9 @@ class InvoiceUpdater
     {
         $invoice = $this->findInvoiceForService($client, $period, $service);
 
-//        if (!$invoice) {
-//            $invoice = $this->invoiceCreator->create($client, $period, collect([$service]));
-//
-//            $results['created_invoices'][] = $invoice->id;
-//            return;
-//        }
+        if (!$invoice) {
+            return;
+        }
 
 //        if ($invoice->billing_status_id === BillingStatus::PAID->value) {
 //            $this->createCreditMemoForChange($invoice, $service, $period, $results);
@@ -181,10 +186,14 @@ class InvoiceUpdater
      */
     private function recalculateInvoice(InvoiceModel $invoice, PeriodModel $period): void
     {
+        $invoice->loadMissing(['items.service.internet.profile', 'client.corporate_info']);
+
         $services = $invoice->items->map(fn($i) => $i->service)->filter()->unique('id');
         $data = $this->dataCalculator->calculateForClient($invoice->client, $period, $services);
+
         $invoice->items()->delete();
         $this->createInvoiceItems($invoice, $data['items']);
+
         $total = $data['total_amount'] + $data['total_iva'] - $data['iva_retenido'];
 
         $invoice->update([
@@ -192,12 +201,12 @@ class InvoiceUpdater
             'iva' => $data['total_iva'],
             'iva_retenido' => $data['iva_retenido'],
             'total_amount' => $total,
-            'balance_due' => $total - $invoice->paid_amount,
+            'balance_due' => $total - (float)$invoice->paid_amount,
         ]);
     }
 
     /***
-     * Guarda los items de cada factura
+     * Guarda los items de cada factura (mismos campos que InvoiceCreator)
      * @param InvoiceModel $invoice
      * @param array $items
      * @return void
@@ -205,14 +214,18 @@ class InvoiceUpdater
     private function createInvoiceItems(InvoiceModel $invoice, array $items): void
     {
         foreach ($items as $item) {
+            $ivaRetenido = $this->dataCalculator->calculateIvaRetenido($invoice->client, $item['amount']);
+
             $invoice->items()->create([
                 'service_id' => $item['service']->id,
                 'description' => $item['description'],
                 'quantity' => 1,
                 'unit_price' => $item['amount'],
+                'subtotal' => $item['amount'],
                 'iva' => $item['iva'],
-                'iva_retenido' => $item['iva_retenido'] ?? 0,
-                'total' => $item['amount'] + $item['iva'] - ($item['iva_retenido'] ?? 0),
+                'iva_retenido' => $ivaRetenido,
+                'total' => $item['amount'] + $item['iva'] - $ivaRetenido,
+                'status_id' => CommonStatus::ACTIVE->value,
             ]);
         }
     }
@@ -282,6 +295,7 @@ class InvoiceUpdater
 
     /**
      * Recalcula una factura puntual a partir de su ID, usando su propio período.
+     * Al terminar recalcula el estado financiero del cliente con los montos ya confirmados.
      *
      * @param int $invoiceId
      * @return InvoiceModel
@@ -290,12 +304,18 @@ class InvoiceUpdater
     public function recalculateInvoiceById(int $invoiceId): InvoiceModel
     {
         $invoice = InvoiceModel::query()
-            ->with(['items.service', 'period', 'client'])
+            ->with(['items.service.internet.profile', 'period', 'client.corporate_info'])
             ->findOrFail($invoiceId);
 
-        return DB::transaction(function () use ($invoice) {
+        DB::connection($invoice->getConnectionName())->transaction(function () use ($invoice) {
             $this->recalculateInvoice(invoice: $invoice, period: $invoice->period);
-            return $invoice->fresh(['items', 'period', 'client']);
         });
+
+        $this->financialStatusService->updateClientFinancialStatus(
+            $invoice->client_id,
+            updateInvoiceStatuses: false
+        );
+
+        return $invoice->fresh(['items', 'period', 'client.financial_status.status']);
     }
 }
