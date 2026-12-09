@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property int $id
  * @property int $client_id
- * @property string $name
+ * @property string|null $name
  * @property string $dui
  * @property string $mobile
  * @property int $kinship_id
@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\Clients\ClientModel|null $client
+ * @property-write string|null $formatted_name
  * @property-read array $status
  * @property-read KinshipModel|null $kinship
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ReferenceModel advancedFilter(?array $priorityOrder = null)

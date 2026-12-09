@@ -108,6 +108,12 @@ class SupportDTO extends Data
 
         #[Nullable, Numeric]
         public readonly ?float  $price = null,
+
+        /**
+         * Datos para señal
+         */
+        #[Nullable, StringType]
+        public readonly ?string $signal = null,
     )
     {
         $this->description = $description !== null ? mb_strtolower(trim($description), 'UTF-8') : null;

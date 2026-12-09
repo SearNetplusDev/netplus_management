@@ -49,6 +49,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int|null $price_id
  * @property numeric|null $price
+ * @property string|null $signal
  * @property-read BranchModel|null $branch
  * @property-read ClientModel|null $client
  * @property-read ContractModel|null $contract
@@ -87,6 +88,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel wherePriceId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel whereResolutionTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel whereServiceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel whereSignal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel whereSolution($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel whereStateId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportModel whereStatusId($value)
@@ -130,6 +132,7 @@ class SupportModel extends Model
         'resolution_time',
         'price_id',
         'price',
+        'signal',
     ];
     protected $hidden = ['created_at', 'updated_at', 'deleted_at'];
     protected array $allowedFilters = [

@@ -56,6 +56,7 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
  * @property-read \App\Models\Clients\DocumentModel|null $dui
  * @property-read \App\Models\Clients\EmailModel|null $email
  * @property-read ClientFinancialStatusModel|null $financial_status
+ * @property-write string|null $formatted_name
  * @property-read GenderModel|null $gender
  * @property-read mixed $primary_document
  * @property-read array $status

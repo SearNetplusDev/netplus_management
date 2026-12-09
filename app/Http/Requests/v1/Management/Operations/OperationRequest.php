@@ -79,6 +79,10 @@ class OperationRequest extends FormRequest
             'service' => ['nullable', 'integer', 'exists:services,id'],
             'solution' => ['nullable', 'string'],
             'comments' => ['nullable', 'string'],
+
+            'signal' => [
+                'nullable', 'string', 'max:9', 'regex:/^-\d{1,3}\/-\d{1,3}$/'
+            ],
         ];
     }
 
@@ -186,6 +190,10 @@ class OperationRequest extends FormRequest
             'equipment.required' => 'Equipo es un campo obligatorio.',
             'equipment.integer' => 'Formato inválido.',
             'equipment.exists' => 'El equipo seleccionado no existe.',
+
+            'signal.string' => 'Formato inválido.',
+            'signal.max' => 'Has excedido el limite de caracteres.',
+            'signal.regex' => 'Formato incorrecto.',
         ];
     }
 }

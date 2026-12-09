@@ -67,6 +67,8 @@ class SupportRequest extends FormRequest
                     ->where('status_id', true)
                     ->whereNull('deleted_at'),
             ],
+
+            'signal' => 'nullable|string|max:9|regex:/^-\d{1,3}\/-\d{1,3}$/',
         ];
     }
 
@@ -285,6 +287,10 @@ class SupportRequest extends FormRequest
             'price.required' => 'Precio es un campo obligatorio.',
             'price.integer' => 'Formato inválido',
             'price.exists' => 'El precio seleccionado no existe, está inactivo o no corresponde al tipo de soporte.',
+
+            'signal.string' => 'Formato inválido.',
+            'signal.max' => 'Has excedido el limite de caracteres.',
+            'signal.regex' => 'Formato incorrecto.',
         ];
     }
 
@@ -318,6 +324,7 @@ class SupportRequest extends FormRequest
             contract_end_date: Carbon::parse($this->input('final_date')) ?? null,
             price_id: $this->resolvePriceId(),
             price: $this->resolvePriceAmount(),
+            signal: $this->input('signal') ?? null,
         );
     }
 
