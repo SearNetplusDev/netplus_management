@@ -17,6 +17,7 @@ Route::prefix('v1/services')
         Route::post('/client', [ServicesController::class, 'clientServices']);
         Route::get('client/{id}', [ServicesController::class, 'servicesList']);
         Route::get('{id}/address', [ServicesController::class, 'serviceAddress']);
+        Route::post('supports/history', [ServicesController::class, 'supportHistory']);
 
         //      Services Internet
         Route::group(['prefix' => 'internet'], function () {

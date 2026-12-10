@@ -23,7 +23,7 @@ Schedule::command('billing:apply-prepayments')
     ->onOneServer();
 
 //Schedule::command('billing:cut-overdue-invoices')
-//    ->monthlyOn(10, '01:00')
+//    ->monthlyOn(11, '01:00')
 //    ->timezone('America/El_Salvador')
 //    ->withoutOverlapping()
 //    ->onOneServer();

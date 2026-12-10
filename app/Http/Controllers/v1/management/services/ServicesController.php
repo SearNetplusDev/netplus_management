@@ -14,6 +14,13 @@ use App\Models\Services\ServiceModel;
 
 class ServicesController extends Controller
 {
+    /**
+     * Listado de servicios.
+     *
+     * @param Request $request
+     * @param DataViewerService $viewerService
+     * @return JsonResponse
+     */
     public function data(Request $request, DataViewerService $viewerService): JsonResponse
     {
         $clients = ClientModel::query()
@@ -41,6 +48,13 @@ class ServicesController extends Controller
         ]);
     }
 
+    /**
+     * Almacena los datos de un servicio.
+     *
+     * @param ServiceRequest $request
+     * @param ServService $servService
+     * @return JsonResponse
+     */
     public function store(ServiceRequest $request, ServService $servService): JsonResponse
     {
         $service = $servService->create($request->toDTO());
@@ -51,6 +65,13 @@ class ServicesController extends Controller
         ]);
     }
 
+    /**
+     * Datos de un servicio en específico.
+     *
+     * @param Request $request
+     * @param ServService $servService
+     * @return JsonResponse
+     */
     public function read(Request $request, ServService $servService): JsonResponse
     {
         $service = $servService->read($request->input('id'));
@@ -60,6 +81,14 @@ class ServicesController extends Controller
         ]);
     }
 
+    /**
+     * Actualiza los datos de un servicio.
+     *
+     * @param ServiceRequest $request
+     * @param ServiceModel $id
+     * @param ServService $servService
+     * @return JsonResponse
+     */
     public function update(ServiceRequest $request, ServiceModel $id, ServService $servService): JsonResponse
     {
         $service = $servService->update($id, $request->toDTO());
@@ -70,6 +99,13 @@ class ServicesController extends Controller
         ]);
     }
 
+    /**
+     * Servicios de un cliente en particular.
+     *
+     * @param Request $request
+     * @param ServService $servService
+     * @return JsonResponse
+     */
     public function clientServices(Request $request, ServService $servService): JsonResponse
     {
         return response()->json([
@@ -77,6 +113,13 @@ class ServicesController extends Controller
         ]);
     }
 
+    /**
+     * Listado de servicios de un cliente para mostrar en soportes.
+     *
+     * @param int $clientID
+     * @param ServService $service
+     * @return JsonResponse
+     */
     public function servicesList(int $clientID, ServService $service): JsonResponse
     {
         return response()->json([
@@ -84,10 +127,31 @@ class ServicesController extends Controller
         ]);
     }
 
+    /**
+     * Dirección de un servicio.
+     *
+     * @param int $serviceID
+     * @param ServService $service
+     * @return JsonResponse
+     */
     public function serviceAddress(int $serviceID, ServService $service): JsonResponse
     {
         return response()->json([
             'address' => new ServiceResource($service->getAddress($serviceID))
+        ]);
+    }
+
+    /**
+     * Lista los soportes de un servicio según ID.
+     *
+     * @param Request $request
+     * @param ServService $service
+     * @return JsonResponse
+     */
+    public function supportHistory(Request $request, ServService $service): JsonResponse
+    {
+        return response()->json([
+            'supports' => $service->getSupports($request->input('service_id')),
         ]);
     }
 }
