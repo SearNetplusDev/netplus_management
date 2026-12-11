@@ -117,7 +117,7 @@ class ServService
     public function getSupports(int $serviceId): Collection
     {
         return SupportModel::query()
-            ->with('type')
+            ->with(['type', 'technician.user:id,name'])
             ->where([
                 ['service_id', $serviceId],
                 ['status_id', SupportStatus::ENDED->value],
