@@ -8,35 +8,54 @@ use App\Enums\v1\Supports\SupportType;
 use App\Models\Supports\LogModel;
 use App\Models\Supports\SupportModel;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class SupportService
 {
+    /**
+     * Crea un nuevo registro de soporte técnico.
+     * Verifica si el tipo de soporte permite duplicados activos para el mismo cliente,
+     * genera un número de ticket único de forma segura ante concurrencia y delega la creación
+     * a la estrategia correspondiente.
+     *
+     * @param SupportDTO $DTO
+     * @return SupportModel
+     * @throws \Throwable
+     */
     public function create(SupportDTO $DTO): SupportModel
     {
         $type = SupportType::from((int)$DTO->type_id);
 
-        //  Si el tipo de soportes no permite duplicados, validar
-        if (!$type->allowsDuplicates()) {
-            $exists = SupportModel::query()
-                ->where('client_id', $DTO->client_id)
-                ->whereIn('status_id', SupportStatus::getActiveStatuses())
-                ->exists();
+        return DB::transaction(function () use ($DTO, $type) {
+            //  Si el tipo de soportes no permite duplicados, validar
+            if (!$type->allowsDuplicates()) {
+                $exists = SupportModel::query()
+                    ->where('client_id', $DTO->client_id)
+                    ->whereIn('status_id', SupportStatus::getActiveStatuses())
+                    ->exists();
 
-            if ($exists) {
-                throw ValidationException::withMessages([
-                    'client' => 'Este cliente ya tiene un soporte activo.'
-                ]);
+                if ($exists) {
+                    throw ValidationException::withMessages([
+                        'client' => 'Este cliente ya tiene un soporte activo.'
+                    ]);
+                }
             }
-        }
 
-        $ticket = $this->createTicketNumber($DTO->type_id);
+            $ticket = $this->createTicketNumber($DTO->type_id);
 
-        //  Buscando estrategia correcta
-        $strategy = SupportFactory::make((int)$DTO->type_id);
-        return $strategy->handle($DTO->toArray(), $ticket);
+            //  Buscando estrategia correcta
+            $strategy = SupportFactory::make((int)$DTO->type_id);
+            return $strategy->handle($DTO->toArray(), $ticket);
+        });
     }
 
+    /**
+     * Obtiene el detalle de un soporte técnico por su ID junto con sus relaciones principales.
+     *
+     * @param int $id
+     * @return SupportModel
+     */
     public function read(int $id): SupportModel
     {
         return SupportModel::query()
@@ -44,7 +63,16 @@ class SupportService
             ->findOrFail($id);
     }
 
-    public function update(SupportModel $model, SupportDTO $DTO)/*: SupportModel*/
+    /**
+     * Actualiza un soporte técnico existente utilizando su estrategia correspondiente.
+     * Si el nuevo estado corresponde al cierre, registra la fecha de cierre, solución
+     * y comentarios, calcula el tiempo de resolución en microsegundos y evalúa su se cumplió el SLA.
+     *
+     * @param SupportModel $model
+     * @param SupportDTO $DTO
+     * @return SupportModel
+     */
+    public function update(SupportModel $model, SupportDTO $DTO): SupportModel
     {
         $strategy = SupportFactory::make((int)$DTO->type_id);
         $support = $strategy->update($model, $DTO->toArray());
@@ -74,12 +102,24 @@ class SupportService
         return $support;
     }
 
+    /**
+     * Renderiza la representación imprimible o visual de un ticket de soporte.
+     *
+     * @param SupportModel $support
+     * @return string
+     */
     public function printTicket(SupportModel $support): string
     {
         $strategy = TicketFactory::make((int)$support->type_id);
         return $strategy->render($support);
     }
 
+    /**
+     * Obtiene el historial de registros (logs) asociados a un soporte técnico.
+     *
+     * @param int $id
+     * @return array
+     */
     public function getLogs(int $id): array
     {
         $query = LogModel::query()
@@ -93,27 +133,18 @@ class SupportService
         ];
     }
 
-    private function createTicket(): string
-    {
-        $prefix = 'NETPLUS_SPT-';
-        $total = SupportModel::query()->withTrashed()->count();
-        $totalLength = 10;
-        $zeroFill = max(0, $totalLength - strlen($total));
-        $filling = str_repeat('0', $zeroFill);
-        $prefix .= $filling . ($total + 1);
-        return $prefix;
-    }
-
+    /**
+     * Genera un número de ticket correlativo y único por prefijo y año en curso.
+     * Utiliza `pg_advisory_xact_lock` en PostgreSQL para evitar condiciones de carrera (race conditions)
+     * cuando dos peticiones intentan generar un ticket del mismo tipo simultáneamente. Incluye registros
+     * eliminados lógicamente (`withTrashed`) para evitar reutilizar correlativos.
+     *
+     * @param int $type Identificador numérico del tipo de soporte
+     * @return string Código de ticket formateado (Ej. `NETPLUS-INI-2026-00001`)
+     * @throws \UnhandledMatchError Si el valor de `$type` no está contemplado en el `match`.
+     */
     private function createTicketNumber(int $type): string
     {
-        $totalLength = 5;
-        $totalSupports = SupportModel::query()
-            ->where('type_id', $type)
-            ->whereBetween('creation_date', [Carbon::now()->startOfYear(), Carbon::now()->endOfYear()])
-            ->withTrashed()
-            ->count();
-        $zeroFill = max(0, $totalLength - strlen($totalSupports));
-        $filling = str_repeat('0', $zeroFill);
         $prefix = match ($type) {
             1 => 'NETPLUS-INI-',
             2 => 'NETPLUS-INE-',
@@ -125,8 +156,19 @@ class SupportService
             8 => 'NETPLUS-DES-',
             9 => 'NETPLUS-VEQ-',
         };
+
         $prefix .= Carbon::today()->format('Y') . '-';
-        $prefix .= $filling . ($totalSupports + 1);
-        return $prefix;
+
+        //  Evita que dos peticiones simultáneas obtengan el mismo número
+        DB::connection('pgsql')->select('SELECT pg_advisory_xact_lock(hashtext(?))', [$prefix]);
+
+        //  Se busca por prefijo y no por type_id, porque el tipo puede cambiar al editar
+        $last = SupportModel::query()
+            ->withTrashed()
+            ->where('ticket_number', 'ILIKE', '%' . $prefix . '%')
+            ->selectRaw("MAX(CAST(SUBSTRING(ticket_number FROM '[0-9]+$') AS INTEGER)) AS last_number")
+            ->value('last_number');
+
+        return $prefix . str_pad((string)((int)$last + 1), 5, '0', STR_PAD_LEFT);
     }
 }
