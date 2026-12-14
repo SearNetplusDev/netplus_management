@@ -19,9 +19,9 @@ class SupportService
      * genera un número de ticket único de forma segura ante concurrencia y delega la creación
      * a la estrategia correspondiente.
      *
-     * @param SupportDTO $DTO
-     * @return SupportModel
-     * @throws \Throwable
+     * @param SupportDTO $DTO Objeto de transferencia con los datos del soporte a crear.
+     * @return SupportModel Instancia del soporte recién creado.
+     * @throws \Throwable Sí ocurre algún error durante la transacción en la base de datos.
      */
     public function create(SupportDTO $DTO): SupportModel
     {
@@ -53,8 +53,8 @@ class SupportService
     /**
      * Obtiene el detalle de un soporte técnico por su ID junto con sus relaciones principales.
      *
-     * @param int $id
-     * @return SupportModel
+     * @param int $id Identificador único del soporte.
+     * @return SupportModel Modelo del soporte con cliente, servicio, detalles y contrato cargados.
      */
     public function read(int $id): SupportModel
     {
@@ -68,9 +68,9 @@ class SupportService
      * Si el nuevo estado corresponde al cierre, registra la fecha de cierre, solución
      * y comentarios, calcula el tiempo de resolución en microsegundos y evalúa su se cumplió el SLA.
      *
-     * @param SupportModel $model
-     * @param SupportDTO $DTO
-     * @return SupportModel
+     * @param SupportModel $model Instancia del soporte a actualizar.
+     * @param SupportDTO $DTO Objeto de transferencia con los datos actualizados.
+     * @return SupportModel Instancia del soporte actualizado.
      */
     public function update(SupportModel $model, SupportDTO $DTO): SupportModel
     {
@@ -105,8 +105,8 @@ class SupportService
     /**
      * Renderiza la representación imprimible o visual de un ticket de soporte.
      *
-     * @param SupportModel $support
-     * @return string
+     * @param SupportModel $support Instancia del soporte del cual se generará el ticket.
+     * @return string Contenido renderizado del ticket (HTML, vista o plantilla según la estrategia).
      */
     public function printTicket(SupportModel $support): string
     {
@@ -117,8 +117,9 @@ class SupportService
     /**
      * Obtiene el historial de registros (logs) asociados a un soporte técnico.
      *
-     * @param int $id
-     * @return array
+     * @param int $id Identificador único del soporte.
+     * @return array { ticket: string|null, collection: Collection<int, LogModel>}
+     * Arreglo asociativo con el número de ticket y la colección de logs con el usuario relacionado.
      */
     public function getLogs(int $id): array
     {

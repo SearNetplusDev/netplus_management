@@ -14,13 +14,29 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
+/**
+ * Form Request encargado de autorizar, validar y transformar los datos de entrada
+ * para la creación y actualización de soportes técnicos.
+ *
+ * Combina reglas estáticas, reglas condicionales dependientes de `SupportType` y `SupportStatus`
+ * validaciones posteriores sobre integridad relacional y la construcción del `SupportDTO`.
+ */
 class SupportRequest extends FormRequest
 {
+    /**
+     * Determina si el usuario está autorizado para realizar esta petición.
+     *
+     * @return bool `true` si la petición está autorizada.
+     */
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * Define las reglas de validación base para los campos del soporte técnico.
+     * @return array<string, mixed> Arreglo de reglas de validación por campo.
+     */
     public function rules(): array
     {
         return [
@@ -72,6 +88,13 @@ class SupportRequest extends FormRequest
         ];
     }
 
+    /**
+     * Configura validaciones condicionales dinámicas y reglas posteriores (`after`)
+     * basadas en el enum de tipo, estado y dependencias entre campos.
+     *
+     * @param \Validator $validator Instancia del validador de Laravel.
+     * @return void
+     */
     public function withValidator($validator): void
     {
         $supportType = SupportType::tryFrom((int)$this->input('type'));
@@ -144,6 +167,12 @@ class SupportRequest extends FormRequest
         });
     }
 
+    /**
+     * Valida que el servicio seleccionado pertenezca al cliente indicado en la petición.
+     *
+     * @param \Validator $validator Instancia del validador donde se agregará el error si aplica.
+     * @return void
+     */
     private function validateServiceBelongsToClient($validator): void
     {
         if ($this->filled(['client', 'service'])) {
@@ -160,6 +189,12 @@ class SupportRequest extends FormRequest
         }
     }
 
+    /**
+     * Valida que el panel seleccionado pertenezca al nodo específicado.
+     *
+     * @param \Validator $validator Instancia del validador donde se agregará el error si aplica.
+     * @return void
+     */
     private function validateEquipmentBelongsToNode($validator): void
     {
         if ($this->filled(['node', 'equipment'])) {
@@ -176,6 +211,14 @@ class SupportRequest extends FormRequest
         }
     }
 
+    /**
+     * Valida que el cliente no tenga instalaciones en proceso si el tipo de soporte es una instalación.
+     *
+     * @param \Validator $validator Instancia del validador donde se agregará el error si aplica.
+     * @param SupportType $supportType Tipo de soporte evaluado.
+     *
+     * @return void
+     */
     private function validateClientHasNoPendingInstallation($validator, SupportType $supportType): void
     {
         // Usando el método del enum para verificar si es instalación
@@ -196,6 +239,14 @@ class SupportRequest extends FormRequest
         }
     }
 
+    /**
+     * Valida que el cliente no tenga un soporte pendiente del mismo tipo cuando este no admite duplicados.
+     *
+     * @param \Validator $validator Instancia del validador donde se agregará el error si aplica.
+     * @param SupportType $supportType Tipo de soporte evaluado.
+     *
+     * @return void
+     */
     private function validateClientHasNoPendingSupport($validator, SupportType $supportType): void
     {
         $clientId = $this->input('client');
@@ -218,6 +269,11 @@ class SupportRequest extends FormRequest
         }
     }
 
+    /**
+     * Define los mensajes de error personalizados para las reglas de validación.
+     *
+     * @return array<string, string> Mapa de `campo.regla` a mensaje en español.
+     */
     public function messages(): array
     {
         return [
@@ -294,6 +350,13 @@ class SupportRequest extends FormRequest
         ];
     }
 
+    /**
+     * Transforma los datos validados de la petición en un objeto `SupportDTO`.
+     * Asigna valores por defecto, resuelve el usuario autenticado, parsea fechas de contrato
+     * y obtiene el identificador y monto vigente del precio si aplica al tipo de soporte.
+     *
+     * @return SupportDTO Objeto de transferencia listo para ser procesado por `SupportService`.
+     */
     public function toDTO(): SupportDTO
     {
         return new SupportDTO(
@@ -329,21 +392,32 @@ class SupportRequest extends FormRequest
     }
 
     //  Métodos helper para obtener instancias enum
+
+    /**
+     * Obtiene la instancia del enum `SupportType` a partir del campo `type` de la petición.
+     *
+     * @return SupportType|null Instancia del enum o `null` si no es un valor válido.
+     */
     public function getSupportType(): ?SupportType
     {
         return SupportType::tryFrom((int)$this->input('type'));
     }
 
+    /**
+     * Obtiene la instancia del enum `SupportStatus` a partir del campo `status` de la petición.
+     *
+     * @return SupportStatus|null Instancia del enum o `null` si no es un valor válido.
+     */
     public function getSupportStatus(): ?SupportStatus
     {
         return SupportStatus::tryFrom((int)$this->input('status'));
     }
 
     /**
-     * Solo se guarda el precio si el tipo de soporte lo usa,
-     * así se evita guardar un price_id en un soporte que no cobra.
+     * Resuelve el ID del precio a registrar solo si el tipo de soporte requiere precio
+     * y se envió un valor no vacío en `price`.
      *
-     * @return int|null
+     * @return int|null ID del precio válido o `null` si no aplica.
      */
     private function resolvePriceId(): ?int
     {
@@ -354,9 +428,10 @@ class SupportRequest extends FormRequest
     }
 
     /**
-     * Copia del monto vigente del catálogo al momento de crear el soporte.
+     * Obtiene el monto vigente desde el catálogo de precios (`PriceModel`)
+     * correspondiente al precio resuelto para el soporte.
      *
-     * @return float|null
+     * @return float|null Monto del precio o `null` si no aplica o no existe.
      */
     private function resolvePriceAmount(): ?float
     {

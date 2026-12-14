@@ -16,6 +16,16 @@ use Illuminate\Http\JsonResponse;
 
 class SupportsController extends Controller
 {
+    /**
+     * Obtiene un listado filtrado, ordenado y paginado de soportes técnicos.
+     * Carga las relaciones principales para listados y aplica filtros dinámicos por estado,
+     * sucursal, tipo, ubicación geográfica, usuario y técnico, filtrando por defecto
+     * los estados activos (`SupportsStatus::getActiveStatuses()`).
+     *
+     * @param Request $request Petición HTTP con parámetros de búsqueda, filtros, orden y paginación.
+     * @param DataViewerService $dataViewer Servicio encargado de aplicar filtros, ordenamiento y paginación.
+     * @return JsonResponse Respuesta JSON con los datos paginados de soportes.
+     */
     public function data(Request $request, DataViewerService $dataViewer): JsonResponse
     {
         $query = SupportModel::query()
@@ -49,6 +59,14 @@ class SupportsController extends Controller
         ]);
     }
 
+    /**
+     * Crea un nuevo soporte técnico a partir de los datos validados de la petición.
+     *
+     * @param SupportRequest $request Petición validada con los datos del soporte.
+     * @param SupportService $service Servicio de lógica de negocios del soporte.
+     * @return JsonResponse Respuesta JSON con indicador (`saved`) y recurso del soporte creado.
+     * @throws \Throwable Sí ocurre un error durante la creación o validación en el servicio.
+     */
     public function store(SupportRequest $request, SupportService $service): JsonResponse
     {
         $support = $service->create($request->toDTO());
@@ -59,6 +77,13 @@ class SupportsController extends Controller
         ]);
     }
 
+    /**
+     * Obtiene el detalle de un soporte técnico específico mediante el parámetro `id` de la petición.
+     *
+     * @param Request $request Petición HTTP que debe incluir el parámetro `id` del soporte.
+     * @param SupportService $service Servicio de lógica de negocio de soportes.
+     * @return JsonResponse Respuesta JSON con el recurso del soporte solicitado.
+     */
     public function read(Request $request, SupportService $service): JsonResponse
     {
         return response()->json([
@@ -66,6 +91,14 @@ class SupportsController extends Controller
         ]);
     }
 
+    /**
+     * Actualiza un soporte técnico existente.
+     *
+     * @param SupportRequest $request Petición validada con los datos actualizados del soporte.
+     * @param SupportModel $id Modelo del soporte resuelto por Route Model Binding.
+     * @param SupportService $service Servicio de lógica de negocios de soportes.
+     * @return JsonResponse Respuesta JSON con indicador de guardado (`saved`) y recurso del soporte actualizado.
+     */
     public function update(SupportRequest $request, SupportModel $id, SupportService $service): JsonResponse
     {
         $support = $service->update($id, $request->toDTO());
@@ -76,6 +109,15 @@ class SupportsController extends Controller
         ]);
     }
 
+    /**
+     * Genera y devuelve en línea el ticket de soporte en formato PDF.
+     * Carga las relaciones necesarias de sucursal, cliente (documentación, contrato y residencia),
+     * contrato, ubicación, detalles y tipo antes de renderizar el documento binario.
+     *
+     * @param int $id Identificador único del soporte técnico.
+     * @param SupportService $service Servicio encargado de renderizar el ticket.
+     * @return Response Respuesta HTTP con el contenido binario del PDF (`application/pdf`)
+     */
     public function print(int $id, SupportService $service): Response
     {
         $support = SupportModel::query()
@@ -104,6 +146,13 @@ class SupportsController extends Controller
             ->header('Content-Disposition', 'inline; filename="ticket.pdf"');
     }
 
+    /**
+     * Obtiene los registros de auditoría o actividad (logs) asociados a un soporte.
+     *
+     * @param Request $request Petición HTTP que contiene el parámetro `id` del soporte.
+     * @param SupportService $service Servicio de lógica de negocio de soportes.
+     * @return JsonResponse Respuesta JSON con los logs formateados mediante `SupportResource`.
+     */
     public function logs(Request $request, SupportService $service): JsonResponse
     {
         $log = $service->getLogs($request->input('id'));

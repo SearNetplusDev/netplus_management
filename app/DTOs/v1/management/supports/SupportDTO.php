@@ -11,6 +11,14 @@ use Spatie\LaravelData\Attributes\Validation\StringType;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
+/**
+ * Objeto de transferencia de datos (DTO) inmutable para el transporte y validación
+ * de la información de un soporte técnico entre capas.
+ *
+ * Extiende `Spatie\LaravelData\Data` para soportar atributos de validación y normaliza
+ * automáticamente cadenas de texto clave (`description`, `address`, `solution`, `comments`)
+ * recortando espacios y convirtiendo a minúsculas en UTF-8 durante su construcción.
+ */
 class SupportDTO extends Data
 {
     public readonly ?string $description;

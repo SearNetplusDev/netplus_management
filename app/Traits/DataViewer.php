@@ -3,16 +3,28 @@
 namespace App\Traits;
 
 use App\Libraries\CustomQueryBuilder;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Trait para habilitar filtrado avanzado, ordenamiento dinámico y paginación en modelos Eloquent.
+ *
+ * Requiere que el modelo consumidor defina las propiedades `$orderable` y `$allowedFilters`
+ * (arreglos de columnas o relaciones permitidas). Utiliza `CustomQueryBuilder` para construir
+ * condiciones y soporta ordenamiento por relaciones `BelongsTo` y priorización por grupos.
+ */
 trait DataViewer
 {
     /**
-     * @param $query
-     * @param array|null $priorityOrder
-     * @return mixed
+     * Scope local que valida los parámetros de la petición actual, aplica filtros, ordenamiento
+     * y devuelve una colección completa (`no_limit`) o un paginador.
+     *
+     * @param Builder $query Constructor de consulta Eloquent base.
+     * @param array{column?: string, values?: array<int, int|string>}|null $priorityOrder Configuración opcional de prioridad por grupos.
+     * @return Collection <int, mixed>|LengthAwarePaginator Colección de registros o resultado paginado.
      */
-    public function scopeAdvancedFilter($query, ?array $priorityOrder = null)
+    public function scopeAdvancedFilter(Builder $query, ?array $priorityOrder = null): mixed
     {
         $request = request();
         $processedQuery = $this->process($query, $request->all(), $priorityOrder);
@@ -22,7 +34,15 @@ trait DataViewer
             : $processedQuery->paginate($request->input('limit', 10));
     }
 
-    public function process($query, $data, ?array $priorityOrder = null)
+    /**
+     * Valida y aplica los criterios de filtrado y ordenamiento sobre la consulta.
+     *
+     * @param Builder $query Constructor de la consulta Eloquent.
+     * @param array<string, mixed> $data Parámetros de entrada (`order_column`, `order_direction`, `limit`, `filter_match`, `f`).
+     * @param array{column?: string, values?: array<int, int|string>}|null $priorityOrder Configuración opcional de prioridad por grupos.
+     * @return Builder Consulta con filtros y ordenamientos aplicados.
+     */
+    public function process(Builder $query, array $data, ?array $priorityOrder = null): Builder
     {
         validator($data, [
             'order_column' => 'sometimes|required|in:' . $this->columnList($this->orderable),
@@ -42,7 +62,17 @@ trait DataViewer
         return $this->applyPriorityOrder($query, $priorityOrder);
     }
 
-    protected function applyOrder($query, array $data)
+    /**
+     * Aplica el ordenamiento solicitado sobre una columna propia o una columna de una relación `BelongsTo`.
+     *
+     * Descarta ordenamientos previos (`reorder()`). Si la columna incluye un punto (`relacion.columna`),
+     * resuelve el ordenamiento mediante una subconsulta escalar correlacionada.
+     *
+     * @param Builder $query Constructor de consulta Eloquent.
+     * @param array<string, mixed> $data Arreglo de parámetros que puede incluir `order_column` y `order_direction`.
+     * @return Builder Consulta con el ordenamiento aplicado.
+     */
+    protected function applyOrder(Builder $query, array $data): Builder
     {
         if (empty($data['order_column'])) return $query;
 
@@ -83,11 +113,12 @@ trait DataViewer
      * esté en 'values' van primero (0), el resto después de (1).
      * Los órdenes existentes se conservan como criterio secundario.
      *
-     * @param $query
-     * @param array|null $priorityOrder
-     * @return void
+     * @param Builder $query Constructor de consulta Eloquent.
+     * @param array{column?: string, values?: array<int, int|string>}|null $priorityOrder Arreglo con `column` y `values` prioritarios.
+     *
+     * @return Builder Consulta con el criterio de prioridad antepuesto en `orders`.
      */
-    protected function applyPriorityOrder($query, ?array $priorityOrder)
+    protected function applyPriorityOrder(Builder $query, ?array $priorityOrder): Builder
     {
         if (empty($priorityOrder['column']) || empty($priorityOrder['values'])) return $query;
 
@@ -103,11 +134,23 @@ trait DataViewer
         return $query;
     }
 
+    /**
+     * Convierte un arreglo de nombres de columnas en una cadena separada por comas para reglas `in:`.
+     *
+     * @param array<int, string> $columns Lista de columnas permitidas.
+     *
+     * @return string Columnas concatenadas por coma.
+     */
     protected function columnList(array $columns): string
     {
         return implode(',', $columns);
     }
 
+    /**
+     * Devuelve la lista de operadores de filtrado permitidos, separada por comas.
+     *
+     * @return string Operadores admitidos por `CustomQueryBuilder`.
+     */
     protected function allowedOperators(): string
     {
         return implode(',', [
