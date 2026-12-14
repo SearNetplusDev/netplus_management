@@ -2,6 +2,7 @@
 
 namespace App\Models\Billing;
 
+use App\Enums\v1\General\CommonStatus;
 use App\Models\Accounting\DTEInvoiceModel;
 use App\Models\Accounting\DTEModel;
 use App\Models\Billing\Options\StatusModel;
@@ -144,8 +145,10 @@ class InvoiceModel extends Model
         )
             ->using(PaymentInvoiceModel::class)
             ->withPivot(['amount_applied'])
-            ->withTimestamps()
-            ->withTrashed();
+            ->where('billing_payments.status_id', CommonStatus::ACTIVE->value)
+            ->wherePivotNull('deleted_at')
+            ->withTimestamps();
+//            ->withTrashed();
     }
 
     public function dtes(): BelongsToMany
