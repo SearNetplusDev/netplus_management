@@ -148,9 +148,9 @@
     <p class="mt-sm">
         <b>SEGUNDO: PLAZO Y VIGENCIA.</b> La vigencia del presente contrato será de 12 meses contados a partir de la
         fecha de instalación, y será renovado de manera automática por el mismo período a menos que una de las partes
-        haga del conocimiento de la otra de su intención de cancelación con al menos cinco (15) días calendario previos
+        haga del conocimiento de la otra de su intención de cancelación con al menos cinco (5) días calendario previos
         a la fecha de finalización del Contrato. Sin perjuicio de lo anterior, el Contrato puede terminarse sin
-        responsabilidad por cualquiera de las partes comunicando por escrito a la otra con al Menos cinco (15) días
+        responsabilidad por cualquiera de las partes comunicando por escrito a la otra con al Menos cinco (5) días
         calendario de anticipación a la fecha de terminación quedando vigente cualquier obligación
         que surja antes de la fecha de terminación EL CLIENTE deberá devolver, en las oficinas establecidas por NETPLUS,
         cualquier equipo propiedad de NETPLUS en poder de EL CLIENTE caso contrario será sumado a la cuenta de EL
