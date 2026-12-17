@@ -12,6 +12,7 @@ class InvoiceStatusService
     /***
      * Actualiza el estado de una factura basándose en su período y balance.
      * Uso: proceso programado o creación de la factura.
+     *
      * @param InvoiceModel $invoice
      * @param Carbon|null $referenceDate
      * @param bool $quiet <<true: guarda sin disparar eventos del modelo>>
@@ -65,8 +66,38 @@ class InvoiceStatusService
         return $this->applyStatus($invoice, $newStatus, quiet: true);
     }
 
+    /**
+     * Indica si una factura con saldo ya debe considerarse vencida.
+     * Una prórroga activa reemplaza la fecha de corte del período.
+     *
+     * @param InvoiceModel $invoice
+     * @param Carbon $referenceDate
+     * @return bool
+     */
+    public function isOverdue(InvoiceModel $invoice, Carbon $referenceDate): bool
+    {
+        if ((float)$invoice->balance_due <= 0) return false;
+
+        $invoice->loadMissing(['period', 'extensions']);
+        $reference = $referenceDate->copy()->startOfDay();
+        $extendedDate = $invoice->extensions
+            ->where('status_id', CommonStatus::ACTIVE->value)
+            ->max('extended_due_date');
+
+        //  Con prórroga: vence el día siguiente de la fecha prórroga
+        if ($extendedDate) {
+            return $reference->gt(Carbon::parse($extendedDate)->startOfDay());
+        }
+
+        $cutoffDate = $invoice->period?->cutoff_date;
+
+        //  Sin prórroga: vence el mismo día de corte
+        return $cutoffDate && $reference->gte(Carbon::parse($cutoffDate)->startOfDay());
+    }
+
     /***
-     * Determina el estado de una factura con saldo según las fechas del período
+     * Determina el estado de una factura con saldo según las fechas del período.
+     *
      * @param InvoiceModel $invoice
      * @param Carbon $referenceDate
      * @return int|null
@@ -76,14 +107,12 @@ class InvoiceStatusService
         $period = $invoice->period;
 
         if (!$period) return null;
-
-        $reference = $referenceDate->copy()->startOfDay();
-        $periodStart = Carbon::parse($period->period_start)->startOfDay();
-        $dueDate = Carbon::parse($period->due_date)->startOfDay();
-
-        if ($reference->gt($dueDate)) return BillingStatus::OVERDUE->value;
+        if ($this->isOverdue(invoice: $invoice, referenceDate: $referenceDate)) return BillingStatus::OVERDUE->value;
         if ((float)$invoice->paid_amount > 0) return BillingStatus::PARTIALLY_PAID->value;
-        if ($reference->lt($periodStart)) return BillingStatus::ISSUED->value;
+
+        $periodStart = Carbon::parse($period->period_start)->startOfDay();
+
+        if ($referenceDate->copy()->startOfDay()->lt($periodStart)) return BillingStatus::ISSUED->value;
 
         return BillingStatus::PENDING->value;
     }
@@ -119,7 +148,7 @@ class InvoiceStatusService
         ];
 
         $query = InvoiceModel::query()
-            ->with('period')
+            ->with(['period', 'extensions'])
             ->where('status_id', CommonStatus::ACTIVE->value)
             ->whereIn('billing_status_id', [
                 BillingStatus::ISSUED->value,
@@ -136,7 +165,7 @@ class InvoiceStatusService
 
         foreach ($invoices as $invoice) {
             try {
-                if ($this->updateInvoiceStatusByPeriod($invoice, $today)) $results['updated']++;
+                if ($this->updateInvoiceStatusByPeriod(invoice: $invoice, referenceDate: $today)) $results['updated']++;
             } catch (\Exception $e) {
                 $results['errors'][] = "Factura {$invoice->id}: {$e->getMessage()}";
             }
@@ -158,7 +187,8 @@ class InvoiceStatusService
     }
 
     /***
-     * Actualiza estados de facturas de un período específico
+     * Actualiza estados de facturas de un período específico.
+     *
      * @param int $periodId
      * @return array
      */

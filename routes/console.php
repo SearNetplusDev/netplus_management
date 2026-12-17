@@ -39,3 +39,8 @@ Schedule::command('background:notify-expiring-contracts')
     ->timezone('America/El_Salvador')
     ->withoutOverlapping()
     ->onOneServer();
+
+//Schedule::command('billing:mark-overdue')
+//    ->dailyAt('00:05')
+//    ->timezone('America/El_Salvador')
+//    ->withoutOverlapping();
