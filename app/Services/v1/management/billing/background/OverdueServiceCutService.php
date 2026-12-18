@@ -171,12 +171,13 @@ class OverdueServiceCutService
             );
 
             foreach ($results as $username => $result) {
-                if (!($results['OK'] ?? false)) {
+                if (!($result['OK'] ?? false)) {
                     Log::channel('cut-service')
                         ->error("Error cortando servicio por morosidad", [
                             'server_id' => $serverId,
                             'pppoe_user' => $username,
                             'error' => $result['error'] ?? 'desconocido',
+                            'raw_result' => $result
                         ]);
                 }
             }
