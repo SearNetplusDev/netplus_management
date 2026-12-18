@@ -213,7 +213,12 @@ readonly class PaymentService
     }
 
     /***
-     * Activa la navegación de un servicio en Mikrotik
+     * Activa la navegación de un servicio en Mikrotik.
+     * Si el usuario estaba con el perfil de deuda aplica el perfil normal y cierra su
+     * sesión PPPoE activa para que reconecte con el perfil nuevo. Si ya tenía el perfil
+     * normal y estaba habilitado no se toca, así no se corta la conexión de servicios
+     * que siempre estuvieron solventes.
+     *
      * @param ServiceModel $service
      * @return void
      */
@@ -243,18 +248,58 @@ readonly class PaymentService
                 'ip' => $authServer->ip,
                 'user' => $authServer->user,
                 'secret' => $authServer->secret,
+                'port' => $authServer->port,
             ];
 
-            //  Actualizar el usuario en Mikrotik con su perfil de navegación
-            $this->mikrotikInternetService->updateUser($server, $username, [
-                'profile' => $normalProfile,
-                'disabled' => 'no'
-            ]);
+            //  Estado actual del secret en Mikrotik
+            $secret = $this->mikrotikInternetService->getUser($server, $username);
+
+            if (!$secret) {
+                Log::channel('reactivation')
+                    ->warning("Usuario PPPoE {$username} no encontrado en el Mikrotik, no se reactiva", [
+                        'service_id' => $service->id,
+                        'server_id' => $authServer->id,
+                    ]);
+                return;
+            }
+
+            $needsUpdate = ($secret['profile'] ?? null) !== $normalProfile
+                || ($secret['disabled'] ?? 'false') === 'true';
+
+            if (!$needsUpdate) {
+                Log::channel('reactivation')
+                    ->info("Servicio {$service->id} ya tiene el perfil contratado y está habilitado, sin cambios", [
+                        'pppoe_user' => $username
+                    ]);
+                return;
+            }
+
+            // Aplica el perfil contratado y cierra la sesión activa para que reconecte con él.
+            $result = $this->mikrotikInternetService->updateMultipleUsers(
+                server: $server,
+                updates: [[
+                    'name' => $username,
+                    'data' => ['profile' => $normalProfile, 'disabled' => 'no'],
+                ]],
+                disconnectActive: true
+            );
+
+            if (!($result['OK'] ?? false)) {
+                Log::channel('reactivation')
+                    ->error("No se pudo activar la navegación para el servicio {$service->id}", [
+                        'pppoe_user' => $username,
+                        'error' => $result['error'] ?? 'desconocido',
+                        'raw_result' => $result
+                    ]);
+                return;
+            }
 
             Log::channel('reactivation')
                 ->info("Servicio de internet activado para el servicio {$service->id}, cliente: {$service->client_id}", [
                     'pppoe_user' => $username,
                     'profile' => $normalProfile,
+                    'sessions_closed' => $result['sessions_closed'] ?? 0,
+                    'session_error' => $result['session_error'] ?? null,
                 ]);
         } catch (Throwable $e) {
             Log::channel('reactivation')
