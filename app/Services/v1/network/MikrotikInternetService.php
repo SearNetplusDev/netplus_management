@@ -106,12 +106,15 @@ readonly class MikrotikInternetService
 
     /**
      * Actualiza varios usuarios PPPoE en un solo servidor usando una única conexión RouterOS.
+     * Usa el puerto configurado en el servidor y, opcionalmente, cierra la sesión activa de cada
+     * usuario para que reconecte con el perfil nuevo.
      *
      * @param array $server
      * @param array $updates
+     * @param bool $disconnectActive
      * @return array
      */
-    public function updateMultipleUsers(array $server, array $updates): array
+    public function updateMultipleUsers(array $server, array $updates, bool $disconnectActive = false): array
     {
         try {
             return $this->mikrotikAPI->updateMultiplePPPSecrets(
@@ -119,6 +122,8 @@ readonly class MikrotikInternetService
                 user: $server['user'],
                 pass: $server['secret'],
                 updates: $updates,
+                disconnectActive: $disconnectActive,
+                port: !empty($server['port']) ? (int)$server['port'] : MikrotikAPI::DEFAULT_PORT,
             );
         } catch (Throwable $e) {
             throw ValidationException::withMessages([

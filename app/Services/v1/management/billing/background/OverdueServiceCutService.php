@@ -5,7 +5,6 @@ namespace App\Services\v1\management\billing\background;
 use App\Enums\v1\General\BillingStatus;
 use App\Enums\v1\General\CommonStatus;
 use App\Models\Billing\InvoiceModel;
-use App\Models\Infrastructure\Network\AuthServerModel;
 use App\Services\v1\network\MikrotikInternetService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -25,9 +24,9 @@ class OverdueServiceCutService
      */
     public function cutOverdueClients(bool $dryRun = false): void
     {
-        Log::channel('cut-service')->info('Iniciando corte de servicios morosos', ['dryRun' => $dryRun]);
+        Log::channel('cut-service')->info("Iniciando corte de servicios morosos", ['dryRun' => $dryRun]);
 
-        $serviceByNode = [];
+        $serversToCut = [];
 
         InvoiceModel::query()
             ->with([
@@ -36,6 +35,7 @@ class OverdueServiceCutService
                     ->whereNotNull('service_id'),
                 'items.service' => fn($q) => $q->where('status_id', CommonStatus::ACTIVE->value),
                 'items.service.internet.profile',
+                'items.service.node.auth_server',
             ])
             ->where('billing_status_id', BillingStatus::OVERDUE->value)
             ->where('status_id', CommonStatus::ACTIVE->value)
@@ -43,7 +43,7 @@ class OverdueServiceCutService
                 $q->where('status_id', CommonStatus::ACTIVE->value)
                     ->whereDate('extended_due_date', '>=', Carbon::now());
             })
-            ->chunkById(100, function ($invoices) use (&$serviceByNode) {
+            ->chunkById(50, function ($invoices) use (&$serversToCut) {
                 foreach ($invoices as $invoice) {
                     foreach ($invoice->items as $item) {
                         $service = $item->service;
@@ -63,11 +63,32 @@ class OverdueServiceCutService
                         }
 
                         /**
+                         * El servicio apunta a un nodo; el router Mikrotik es el servidor de autenticación del nodo
+                         * (nodo.server_id) no el ID del nodo.
+                         * auth_server ya viene filtrado por estado activo
+                         */
+                        $authServer = $service->node?->auth_server;
+
+                        if (!$authServer) {
+                            Log::channel('cut-service')
+                                ->error("El nodo no tiene un servidor de autenticación activo para el servicio {$service->id}", [
+                                    'client_id' => $invoice->client_id,
+                                    'invoice_id' => $invoice->id,
+                                    'node_id' => $service->node_id,
+                                    'server_id' => $service->node?->server_id,
+                                ]);
+                            continue;
+                        }
+
+                        $serversToCut[$authServer->id]['server'] ??= $authServer->toArray();
+
+                        /**
                          * Indexando por service_id: si el mismo servicio aparece en más de una factura
                          * vencida (o en varios ítems), no se duplica
                          */
-                        $serviceByNode[$service->node_id][$service->id] = [
+                        $serversToCut[$authServer->id]['services'][$service->id] = [
                             'client_id' => $invoice->client_id,
+                            'node_id' => $service->node_id,
                             'user' => $credentials->user,
                             'debt_profile' => $credentials->profile?->debt_profile,
                         ];
@@ -75,49 +96,41 @@ class OverdueServiceCutService
                 }
             });
 
-        $totalServices = array_sum(array_map('count', $serviceByNode));
+        $totalServices = array_sum(array_map(fn($s) => count($s['services']), $serversToCut));
 
         if ($dryRun) {
-            Log::channel('cut-service')
-                ->info("Dry-run: se cortarían los servicios", [
-                    'total_services' => $totalServices,
-                    'total_nodos' => count($serviceByNode),
-                    'servicio_por_nodo' => array_map('array_keys', $serviceByNode),
-                ]);
+            Log::channel('cut-service')->info("Dry-run: se cortarían los servicios", [
+                'total_services' => $totalServices,
+                'total_servidores' => count($serversToCut),
+                'servicios_por_servidor' => array_map(fn($s) => array_keys($s['services']), $serversToCut),
+            ]);
             return;
         }
 
-        foreach ($serviceByNode as $nodeId => $services) {
-            $this->cutServicesOnNode(nodeId: (int)$nodeId, services: $services);
-        }
+        foreach ($serversToCut as $serverId => $data) {
+            $this->cutServicesOnServer(
+                serverId: (int)$serverId,
+                server: $data['server'],
+                services: $data['services']
+            );
 
-        Log::channel('cut-service')->info("Finalizando corte de servicios morosos", [
-            'total_services' => $totalServices,
-            'total_nodos' => count($serviceByNode),
-        ]);
+            Log::channel('cut-service')->info("Finalizando corte de servicios morosos", [
+                'total_services' => $totalServices,
+                'total_servidores' => count($serversToCut),
+            ]);
+        }
     }
 
     /**
-     * Corta todos los servicios de un mismo servidor Mikrotik en una sola conexión
+     * Corta todos los servicios de un mismo servidor Mikrotik en una sola conexión.
      *
-     * @param int $nodeId
+     * @param int $serverId
+     * @param array $server
      * @param array $services
      * @return void
      */
-    private function cutServicesOnNode(int $nodeId, array $services): void
+    private function cutServicesOnServer(int $serverId, array $server, array $services): void
     {
-        try {
-            $server = AuthServerModel::query()->findOrFail($nodeId)->toArray();
-        } catch (Throwable $e) {
-            Log::channel('cut-service')
-                ->error("No se pudo obtener el servidor Mikrotik para cortar servicios", [
-                    'node_id' => $nodeId,
-                    'servicios' => array_keys($services),
-                    'error' => $e->getMessage(),
-                ]);
-            return;
-        }
-
         $updates = [];
 
         foreach ($services as $serviceId => $data) {
@@ -125,7 +138,7 @@ class OverdueServiceCutService
                 Log::channel('cut-service')
                     ->error("Usuario PPPoE vacío para servicio {$serviceId}, se omite", [
                         'client_id' => $data['client_id'],
-                        'node_id' => $nodeId,
+                        'server_id' => $serverId,
                     ]);
                 continue;
             }
@@ -134,7 +147,7 @@ class OverdueServiceCutService
                 Log::channel('cut-service')
                     ->error("El perfil no tiene debt_profile configurado para servicio {$serviceId}, se omite", [
                         'client_id' => $data['client_id'],
-                        'node_id' => $nodeId,
+                        'server_id' => $serverId,
                     ]);
                 continue;
             }
@@ -145,19 +158,23 @@ class OverdueServiceCutService
             ];
         }
 
-        if (empty($updates)) {
-            return;
-        }
+        if (empty($updates)) return;
 
         try {
             $mikrotikInternetService = app(MikrotikInternetService::class);
-            $results = $mikrotikInternetService->updateMultipleUsers(server: $server, updates: $updates);
+
+            //  disconnectActive: cierra la sesión PPPoE activa para que el cliente reconecte por el perfil de deuda
+            $results = $mikrotikInternetService->updateMultipleUsers(
+                server: $server,
+                updates: $updates,
+                disconnectActive: true,
+            );
 
             foreach ($results as $username => $result) {
-                if (!($result['OK'] ?? false)) {
+                if (!($results['OK'] ?? false)) {
                     Log::channel('cut-service')
-                        ->error("Error conrtando servicio por morosidad", [
-                            'node_id' => $nodeId,
+                        ->error("Error cortando servicio por morosidad", [
+                            'server_id' => $serverId,
                             'pppoe_user' => $username,
                             'error' => $result['error'] ?? 'desconocido',
                         ]);
@@ -165,8 +182,8 @@ class OverdueServiceCutService
             }
         } catch (Throwable $e) {
             Log::channel('cut-service')
-                ->error("Error al conectar con el nodo Mikrotik para el corte masivo", [
-                    'node_id' => $nodeId,
+                ->error("Error al conectar con el servidor Mikrotik para el corte masivo", [
+                    'server_id' => $serverId,
                     'servicios' => array_keys($services),
                     'error' => $e->getMessage(),
                 ]);

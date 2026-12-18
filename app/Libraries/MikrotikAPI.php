@@ -20,7 +20,7 @@ use Throwable;
  */
 class MikrotikAPI
 {
-    private const DEFAULT_PORT = 45000;
+    public const DEFAULT_PORT = 45000;
     private const TIMEOUT = 30;
     private const SOCKET_TIMEOUT = 120;
     private const ATTEMPTS = 1;
@@ -195,7 +195,7 @@ class MikrotikAPI
     ): array
     {
         return $this->performActionAndClose($host, $user, $pass, function (Client $client) use ($secretData) {
-            $query = (new Query('/ppp/secret/add'))
+            $query = new Query('/ppp/secret/add')
                 ->equal('name', $secretData['name'])
                 ->equal('password', $secretData['password'])
                 ->equal('service', $secretData['service'])
@@ -229,7 +229,7 @@ class MikrotikAPI
     ): array
     {
         return $this->performActionAndClose($host, $user, $pass, function (Client $client) use ($secretName, $disable) {
-            $queryFind = (new Query('/ppp/secret/print'))->where('name', $secretName);
+            $queryFind = new Query('/ppp/secret/print')->where('name', $secretName);
             $result = $client->query($queryFind)->read();
 
             if (empty($result)) {
@@ -239,7 +239,7 @@ class MikrotikAPI
             }
             $secretID = $result[0]['.id'];
 
-            $queryToggle = (new Query('/ppp/secret/set'))
+            $queryToggle = new Query('/ppp/secret/set')
                 ->equal('.id', $secretID)
                 ->equal('disabled', $disable ? 'yes' : 'no');
 
@@ -269,7 +269,7 @@ class MikrotikAPI
     ): array
     {
         return $this->performActionAndClose($host, $user, $pass, function (Client $client) use ($currentName, $newData) {
-            $queryFind = (new Query('/ppp/secret/print'))->where('name', $currentName);
+            $queryFind = new Query('/ppp/secret/print')->where('name', $currentName);
             $result = $client->query($queryFind)->read();
 
             if (empty($result)) {
@@ -279,7 +279,7 @@ class MikrotikAPI
             }
             $secretID = $result[0]['.id'];
 
-            $queryUpdate = (new Query('/ppp/secret/set'))
+            $queryUpdate = new Query('/ppp/secret/set')
                 ->equal('.id', $secretID);
 
             foreach ($newData as $key => $value) {
@@ -291,13 +291,39 @@ class MikrotikAPI
     }
 
     /**
+     * Cierra todas las sesiones PPP activas de un usuario usando una conexión ya abierta.
+     * El cliente reconectará automáticamente y tomará el perfil vigente de su secret.
+     *
+     * @param Client $client
+     * @param string $secretName
+     * @return int Cantidad de sesiones cerradas.
+     * @throws ClientException
+     * @throws ConfigException
+     * @throws QueryException
+     */
+    private function closeActiveSessions(Client $client, string $secretName): int
+    {
+        $active = $client->query(new Query('/ppp/active/print')->where('name', $secretName))->read();
+        $closed = 0;
+        foreach ($active as $sesion) {
+            $client->query(new Query('/ppp/active/remove')->equal('.id', $sesion['.id']))->read();
+            $closed++;
+        }
+
+        return $closed;
+    }
+
+    /**
      * Actualiza varios PPPoE Secrets en una única conexión RouterOS.
      * Los que no se encuentran o fallen quedan registrados en el resultado bajo 'error', sin abortar el lote.
+     * Si $disconectActive es true, tras aplicar el cambio se cierra la sesión activa del usuario para que
+     * reconecte con el nuevo perfil (cambiar el perfil del secret no afecta una sesión ya establecida).
      *
      * @param string $host
      * @param string $user
      * @param string $pass
      * @param array $updates
+     * @param bool $disconnectActive
      * @param int $port
      * @return array
      * @throws ConfigException
@@ -307,17 +333,18 @@ class MikrotikAPI
         string $user,
         string $pass,
         array  $updates,
+        bool   $disconnectActive = false,
         int    $port = self::DEFAULT_PORT
     ): array
     {
-        return $this->performActionAndClose($host, $user, $pass, function (Client $client) use ($updates) {
+        return $this->performActionAndClose($host, $user, $pass, function (Client $client) use ($updates, $disconnectActive) {
             $results = [];
 
             foreach ($updates as $update) {
                 $secretName = $update['name'];
 
                 try {
-                    $queryFind = (new Query('/ppp/secret/print'))->where('name', $secretName);
+                    $queryFind = new Query('/ppp/secret/print')->where('name', $secretName);
                     $found = $client->query($queryFind)->read();
 
                     if (empty($found)) {
@@ -328,7 +355,7 @@ class MikrotikAPI
                     }
 
                     $secretID = $found[0]['.id'];
-                    $queryUpdate = (new Query('/ppp/secret/set'))->equal('.id', $secretID);
+                    $queryUpdate = new Query('/ppp/secret/set')->equal('.id', $secretID);
 
                     foreach ($update['data'] as $key => $value) {
                         $queryUpdate->equal($key, $value);
@@ -336,6 +363,20 @@ class MikrotikAPI
 
                     $client->query($queryUpdate)->read();
                     $results[$secretName] = ['OK' => true];
+
+                    if ($disconnectActive) {
+                        try {
+                            $results[$secretName]['sessions_closed'] = $this->closeActiveSessions(client: $client, secretName: $secretName);
+                        } catch (Throwable $e) {
+                            //  El perfil ya se cambió; solo falló el cierre de la sesión
+                            Log::channel('cut-service')->error("Perfil cambiado pero no se puede cerrar la sesión activa:", [
+                                'secret' => $secretName,
+                                'error' => $e->getMessage()
+                            ]);
+                            $results[$secretName]['sessions_closed'] = 0;
+                            $results[$secretName]['session_error'] = $e->getMessage();
+                        }
+                    }
 
                 } catch (Throwable $e) {
                     Log::channel('cut-service')->error('Error al actualizar a deuda a:', [
@@ -372,7 +413,7 @@ class MikrotikAPI
     ): array
     {
         return $this->performActionAndClose($host, $user, $pass, function (Client $client) use ($secretName) {
-            $queryFind = (new Query('/ppp/secret/print'))->where('name', $secretName);
+            $queryFind = new Query('/ppp/secret/print')->where('name', $secretName);
             $result = $client->query($queryFind)->read();
 
             if (empty($result)) {
@@ -382,7 +423,7 @@ class MikrotikAPI
             }
             $secretID = $result[0]['.id'];
 
-            $queryDelete = (new Query('/ppp/secret/remove'))->equal('.id', $secretID);
+            $queryDelete = new Query('/ppp/secret/remove')->equal('.id', $secretID);
             return $client->query($queryDelete)->read();
         }, $port);
     }
